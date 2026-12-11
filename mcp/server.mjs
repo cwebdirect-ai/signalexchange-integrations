@@ -15,7 +15,7 @@ const TOOLS = [
   ['sec_form4_insider_trades', '/v1/insider-trades', '$0.01', 'SEC Form 4 insider purchases/sales by CIK: shares, price, role, date, EDGAR links.', ['cik']],
   ['sec_company_filings_events', '/v1/company-events', '$0.01', 'Recent SEC filings and classified 8-K items by CIK with EDGAR links.', ['cik']],
   ['sec_company_profile', '/v1/company-intel', '$0.03', 'SEC company profile by CIK: name, tickers, industry, recent filings.', ['cik']],
-  ['website_intelligence', '/v1/website-intel', '$0.03', 'Website HTTPS status, latency, TLS expiry, headers by domain.', ['domain']],
+  ['website_intelligence', '/v1/website-intel', '$0.02', 'Website HTTPS status, latency, TLS expiry, headers by domain.', ['domain']],
   ['us_weather_forecast', '/v1/weather', '$0.005', 'US NWS hourly weather forecast next 24h by latitude/longitude.', ['lat', 'lon']],
 ];
 

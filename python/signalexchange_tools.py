@@ -16,7 +16,7 @@ ENDPOINTS = {
     "sec_form4_insider_trades": ("/v1/insider-trades", "$0.01"),
     "sec_company_filings_events": ("/v1/company-events", "$0.01"),
     "sec_company_profile": ("/v1/company-intel", "$0.03"),
-    "website_intelligence": ("/v1/website-intel", "$0.03"),
+    "website_intelligence": ("/v1/website-intel", "$0.02"),
     "us_weather_forecast": ("/v1/weather", "$0.005"),
 }
 
