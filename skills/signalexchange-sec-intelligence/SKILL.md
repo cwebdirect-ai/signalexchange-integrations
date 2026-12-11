@@ -20,13 +20,13 @@ network, asset and payTo from the live challenge before signing.
 
 | Endpoint | Price | Use when |
 |---|---|---|
-| `GET /v1/breaking-events?cik=&since=` | $0.02 | SEC 8-K material events (M&A, executive change 5.02, earnings 2.02, agreements 1.01) since a date |
-| `GET /v1/company-diligence?cik=` | $0.05 | Company due diligence: profile, filings, annual GAAP facts |
-| `GET /v1/portfolio-risk?ciks=&since=` | $0.05 | Monitor up to 3 issuers for flagged 8-K events |
-| `GET /v1/insider-trades?cik=` | $0.02 | Form 4 insider purchases/sales: shares, price, role, date |
-| `GET /v1/company-events?cik=` | $0.02 | Recent filings + classified 8-K items with EDGAR links |
-| `GET /v1/company-intel?cik=` | $0.05 | Company profile: name, tickers, industry, recent filings |
-| `GET /v1/website-intel?domain=` | $0.03 | HTTPS status, latency, TLS expiry, headers |
+| `GET /v1/breaking-events?cik=&since=` | $0.01 | SEC 8-K material events (M&A, executive change 5.02, earnings 2.02, agreements 1.01) since a date |
+| `GET /v1/company-diligence?cik=` | $0.03 | Company due diligence: profile, filings, annual GAAP facts |
+| `GET /v1/portfolio-risk?ciks=&since=` | $0.03 | Monitor up to 3 issuers for flagged 8-K events |
+| `GET /v1/insider-trades?cik=` | $0.01 | Form 4 insider purchases/sales: shares, price, role, date |
+| `GET /v1/company-events?cik=` | $0.01 | Recent filings + classified 8-K items with EDGAR links |
+| `GET /v1/company-intel?cik=` | $0.03 | Company profile: name, tickers, industry, recent filings |
+| `GET /v1/ $0.03| $0.03 | HTTPS status, latency, TLS expiry, headers |
 | `GET /v1/weather?lat=&lon=` | $0.005 | US NWS hourly forecast, next 24h |
 
 Inputs: `cik` is the numeric SEC Central Index Key (e.g. Apple `0000320193`),

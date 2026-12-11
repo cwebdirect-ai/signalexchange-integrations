@@ -10,12 +10,12 @@ import os
 BASE = os.environ.get("SIGNALEXCHANGE_BASE_URL", "https://signalexchange.onrender.com")
 
 ENDPOINTS = {
-    "sec_8k_material_events": ("/v1/breaking-events", "$0.02"),
-    "sec_company_due_diligence": ("/v1/company-diligence", "$0.05"),
-    "portfolio_8k_event_monitoring": ("/v1/portfolio-risk", "$0.05"),
-    "sec_form4_insider_trades": ("/v1/insider-trades", "$0.02"),
-    "sec_company_filings_events": ("/v1/company-events", "$0.02"),
-    "sec_company_profile": ("/v1/company-intel", "$0.05"),
+    "sec_8k_material_events": ("/v1/breaking-events", "$0.01"),
+    "sec_company_due_diligence": ("/v1/company-diligence", "$0.03"),
+    "portfolio_8k_event_monitoring": ("/v1/portfolio-risk", "$0.03"),
+    "sec_form4_insider_trades": ("/v1/insider-trades", "$0.01"),
+    "sec_company_filings_events": ("/v1/company-events", "$0.01"),
+    "sec_company_profile": ("/v1/company-intel", "$0.03"),
     "website_intelligence": ("/v1/website-intel", "$0.03"),
     "us_weather_forecast": ("/v1/weather", "$0.005"),
 }

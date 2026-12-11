@@ -9,12 +9,12 @@ import { createInterface } from 'node:readline';
 
 const BASE = process.env.SIGNALEXCHANGE_BASE_URL || 'https://signalexchange.onrender.com';
 const TOOLS = [
-  ['sec_8k_material_events', '/v1/breaking-events', '$0.02', 'SEC 8-K material corporate events by CIK since a filing date (M&A, executive change, earnings, agreements).', ['cik', 'since']],
-  ['sec_company_due_diligence', '/v1/company-diligence', '$0.05', 'Company due diligence on a US SEC filer by CIK: profile, filings, annual GAAP facts.', ['cik']],
-  ['portfolio_8k_event_monitoring', '/v1/portfolio-risk', '$0.05', 'Monitor up to three SEC issuers for flagged 8-K material events since a date.', ['ciks', 'since']],
-  ['sec_form4_insider_trades', '/v1/insider-trades', '$0.02', 'SEC Form 4 insider purchases/sales by CIK: shares, price, role, date, EDGAR links.', ['cik']],
-  ['sec_company_filings_events', '/v1/company-events', '$0.02', 'Recent SEC filings and classified 8-K items by CIK with EDGAR links.', ['cik']],
-  ['sec_company_profile', '/v1/company-intel', '$0.05', 'SEC company profile by CIK: name, tickers, industry, recent filings.', ['cik']],
+  ['sec_8k_material_events', '/v1/breaking-events', '$0.01', 'SEC 8-K material corporate events by CIK since a filing date (M&A, executive change, earnings, agreements).', ['cik', 'since']],
+  ['sec_company_due_diligence', '/v1/company-diligence', '$0.03', 'Company due diligence on a US SEC filer by CIK: profile, filings, annual GAAP facts.', ['cik']],
+  ['portfolio_8k_event_monitoring', '/v1/portfolio-risk', '$0.03', 'Monitor up to three SEC issuers for flagged 8-K material events since a date.', ['ciks', 'since']],
+  ['sec_form4_insider_trades', '/v1/insider-trades', '$0.01', 'SEC Form 4 insider purchases/sales by CIK: shares, price, role, date, EDGAR links.', ['cik']],
+  ['sec_company_filings_events', '/v1/company-events', '$0.01', 'Recent SEC filings and classified 8-K items by CIK with EDGAR links.', ['cik']],
+  ['sec_company_profile', '/v1/company-intel', '$0.03', 'SEC company profile by CIK: name, tickers, industry, recent filings.', ['cik']],
   ['website_intelligence', '/v1/website-intel', '$0.03', 'Website HTTPS status, latency, TLS expiry, headers by domain.', ['domain']],
   ['us_weather_forecast', '/v1/weather', '$0.005', 'US NWS hourly weather forecast next 24h by latitude/longitude.', ['lat', 'lon']],
 ];
