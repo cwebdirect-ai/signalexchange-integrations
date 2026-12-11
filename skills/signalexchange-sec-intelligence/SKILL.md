@@ -1,6 +1,6 @@
 ---
 name: signalexchange-sec-intelligence
-description: SEC corporate intelligence for autonomous agents — 8-K material events, company due diligence, Form 4 insider trades, portfolio event monitoring, company profile, website intel, US weather. Pay-per-request USDC on Base via x402, no API key or subscription. Use when an agent needs evidence-linked SEC filing intelligence without a data subscription.
+description: "SEC corporate intelligence for autonomous agents — 8-K material events, company due diligence, Form 4 insider trades, portfolio event monitoring, company profile, website intel, US weather. Pay-per-request USDC on Base via x402, no API key or subscription. Use when an agent needs evidence-linked SEC filing intelligence without a data subscription."
 license: MIT
 ---
 
