@@ -1,0 +1,30 @@
+name: Publish to MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build remote-only server.json
+        run: |
+          jq 'del(.packages) + {"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json", "title": "SignalExchange", "repository": {"url": "https://github.com/cwebdirect-ai/signalexchange-integrations", "source": "github"}, "remotes": [{"type": "streamable-http", "url": "https://signalexchange.onrender.com/mcp"}]}' mcp/server.json > server.json
+          cat server.json
+
+      - name: Install mcp-publisher
+        run: |
+          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish server to MCP Registry
+        run: ./mcp-publisher publish
