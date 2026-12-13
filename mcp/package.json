@@ -1,1 +1,17 @@
-{"name":"signalexchange-mcp","version":"0.1.0","description":"MCP server for SignalExchange SEC intelligence (x402 pay-per-request, Base USDC)","type":"module","bin":{"signalexchange-mcp":"server.mjs"},"mcpName":"io.github.cwebdirect-ai/signalexchange","license":"MIT","engines":{"node":">=18"}}
+{
+  "name": "@signalexchange/signalexchange-mcp",
+  "version": "0.1.1",
+  "description": "MCP server for SignalExchange SEC intelligence (x402 pay-per-request, Base USDC)",
+  "type": "module",
+  "bin": {
+    "signalexchange-mcp": "server.mjs"
+  },
+  "mcpName": "io.github.cwebdirect-ai/signalexchange",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

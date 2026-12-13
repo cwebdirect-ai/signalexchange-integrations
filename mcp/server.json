@@ -1,1 +1,29 @@
-{"name":"io.github.cwebdirect-ai/signalexchange","description":"SEC intelligence for agents: 8-K events, diligence, insider trades. x402 USDC on Base.","version":"0.1.0","packages":[{"registryType":"npm","identifier":"signalexchange-mcp","version":"0.1.0","transport":{"type":"stdio"},"environmentVariables":[{"name":"SIGNALEXCHANGE_PRIVATE_KEY","description":"Your Base wallet private key for x402 payments (optional; without it tools return 402 terms)","isRequired":false,"isSecret":true}]}]}
+{
+  "name": "io.github.cwebdirect-ai/signalexchange",
+  "description": "SEC intelligence for agents: 8-K events, diligence, insider trades. x402 USDC on Base.",
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@signalexchange/signalexchange-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SIGNALEXCHANGE_PRIVATE_KEY",
+          "description": "Your Base wallet private key for x402 payments (optional; without it tools return 402 terms)",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://signalexchange.onrender.com/mcp"
+    }
+  ]
+}

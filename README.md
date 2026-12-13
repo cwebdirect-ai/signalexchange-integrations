@@ -7,7 +7,7 @@ wallet**; nothing here embeds credentials.
 
 - `skills/signalexchange-sec-intelligence/` — Agent Skills (SKILL.md) for
   Claude Code, Codex, Cursor, OpenClaw/ClawHub, Hermes and compatible runtimes.
-- `mcp/` — local MCP stdio server (8 tools). Works in any MCP client.
+- `mcp/` — local MCP stdio server. Install: `npx -y @signalexchange/signalexchange-mcp` (npm). Remote MCP: https://signalexchange.onrender.com/mcp
 - `python/` — LangChain/LangGraph, CrewAI and OpenAI Agents SDK tools.
 - `examples/` — ready-to-use agent workflows.
 
