@@ -16,7 +16,7 @@ jobs:
 
       - name: Build remote-only server.json
         run: |
-          jq 'del(.packages) + {"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json", "title": "SignalExchange", "repository": {"url": "https://github.com/cwebdirect-ai/signalexchange-integrations", "source": "github"}, "remotes": [{"type": "streamable-http", "url": "https://signalexchange.onrender.com/mcp"}]}' mcp/server.json > server.json
+          jq '. + {"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json", "title": "SignalExchange", "repository": {"url": "https://github.com/cwebdirect-ai/signalexchange-integrations", "source": "github"}, "remotes": [{"type": "streamable-http", "url": "https://signalexchange.onrender.com/mcp"}]}' mcp/server.json > server.json
           cat server.json
 
       - name: Install mcp-publisher
