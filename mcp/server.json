@@ -1,6 +1,6 @@
 {
   "name": "io.github.cwebdirect-ai/signalexchange",
-  "description": "SEC intelligence for agents: 8-K events, diligence, insider trades. x402 USDC on Base.",
+  "description": "SignalExchange agent intelligence: token/wallet verdicts, counterparty dossiers, SEC/company, security, crypto, weather. 37 pay-per-request APIs via x402 USDC on Base, $0.001-$0.25, no API key.",
   "version": "0.1.1",
   "packages": [
     {
