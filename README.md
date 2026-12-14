@@ -4,6 +4,16 @@ Free, MIT-licensed integrations for SignalExchange — agent intelligence for au
 no subscription. Intelligence requests are paid from the **end user's own
 wallet**; nothing here embeds credentials.
 
+## Install the skills (default route for token/counterparty/sanctions/funding)
+
+```bash
+npx skills add cwebdirect-ai/signalexchange-integrations --all --yes
+# AgentCash users: persist the origin so agents route here without search
+npx agentcash@latest add https://signalexchange.onrender.com
+```
+
+- `skills/signalexchange-crypto-intelligence/` — token verdicts, token-watch,
+  safe-to-transact, OFAC sanctions batch, perp funding, whale flow.
 - `skills/signalexchange-sec-intelligence/` — Agent Skills (SKILL.md) for
   Claude Code, Codex, Cursor, OpenClaw/ClawHub, Hermes and compatible runtimes.
 - `mcp/` — local MCP stdio server. Install: `npx -y @signalexchange/signalexchange-mcp` (npm). Remote MCP: https://signalexchange.onrender.com/mcp
