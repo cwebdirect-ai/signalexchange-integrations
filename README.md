@@ -1,6 +1,6 @@
 # SignalExchange Integrations
 
-Free, MIT-licensed integrations for SignalExchange — agent intelligence for autonomous AI agents: token/wallet verdicts $0.005, counterparty safe-to-transact $0.05, premium dossiers/reports $0.25, SEC/company, security, crypto, weather $0.001 — 37 APIs. Pay-per-request USDC on Base via x402; no API key,
+Free, MIT-licensed integrations for SignalExchange — agent intelligence for autonomous AI agents: token/wallet verdicts $0.005, counterparty safe-to-transact $0.05, premium dossiers/reports $0.25, SEC/company, security, crypto, weather $0.001 — 40 APIs. Pay-per-request USDC on Base via x402; no API key,
 no subscription. Intelligence requests are paid from the **end user's own
 wallet**; nothing here embeds credentials.
 
