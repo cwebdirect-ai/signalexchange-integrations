@@ -1,87 +1,294 @@
-"""SignalExchange tools for LangChain / LangGraph / CrewAI / OpenAI Agents SDK.
+"""Shared SignalExchange client for agent-framework tools (MIT).
 
-Free to install (MIT). Intelligence requests are pay-per-request USDC on Base
-via x402, paid from the END USER agent's wallet. Set SIGNALEXCHANGE_PRIVATE_KEY
-and install the `x402` Python client for automatic payment; without it, calls
-return the live 402 payment terms instead of data. No API key/subscription.
+SignalExchange sells agent intelligence pay-per-request in USDC on Base via
+x402 (41 APIs, no API key, no subscription). This module is the framework-
+agnostic core used by ``langchain_tool.py``, ``crewai_tool.py`` and
+``llamaindex_tool.py`` in this directory.
+
+Payment model — read before use:
+  * Requests are paid from the END USER's own wallet, never from a key
+    embedded in this code. There is no private key in this repository.
+  * Set ``SIGNALEXCHANGE_PRIVATE_KEY`` in your environment (a dedicated,
+    low-balance Base wallet holding a little USDC) and install the x402
+    client (``pip install "x402[requests,evm]" eth-account``) for automatic
+    payment: on HTTP 402 the client signs the payment and retries.
+  * Without a key (or without the x402 client) calls do NOT fail silently:
+    they return the live 402 payment terms so your agent can pay them with
+    its own x402 wallet (AgentKit, AgentCore Payments, AgentCash, ...).
+  * Spend guard: before signing, the unpaid 402 challenge is checked and
+    payment is refused if the cheapest acceptable option costs more than
+    ``SIGNALEXCHANGE_MAX_PRICE_USDC`` (default 0.25, the premium-report
+    price) or is not on Base (``eip155:8453`` / ``base``). This mirrors the
+    per-request caps in AgentKit's x402 provider and AgentCore payment
+    sessions. The live 402 challenge is authoritative for price; the prices
+    below are list prices for tool descriptions only.
 """
+
+from __future__ import annotations
+
+import json
 import os
 
-BASE = os.environ.get("SIGNALEXCHANGE_BASE_URL", "https://signalexchange.onrender.com")
+import requests
 
-ENDPOINTS = {
-    "sec_8k_material_events": ("/v1/breaking-events", "$0.01"),
-    "sec_company_due_diligence": ("/v1/company-diligence", "$0.03"),
-    "portfolio_8k_event_monitoring": ("/v1/portfolio-risk", "$0.03"),
-    "sec_form4_insider_trades": ("/v1/insider-trades", "$0.01"),
-    "sec_company_filings_events": ("/v1/company-events", "$0.01"),
-    "sec_company_profile": ("/v1/company-intel", "$0.03"),
-    "website_intelligence": ("/v1/website-intel", "$0.02"),
-    "us_weather_forecast": ("/v1/weather", "$0.005"),
+BASE_URL = os.environ.get(
+    "SIGNALEXCHANGE_BASE_URL", "https://signalexchange.onrender.com"
+).rstrip("/")
+# Backwards-compatible alias (older examples import BASE).
+BASE = BASE_URL
+
+_HEADERS = {"User-Agent": "signalexchange-integrations/0.2 (+x402)"}
+_BASE_NETWORKS = {"eip155:8453", "base", "base-mainnet"}
+
+# name -> (path, list price, description, required query params)
+ENDPOINTS: dict[str, tuple[str, str, str, tuple[str, ...]]] = {
+    "token_verdict": (
+        "/v1/token-verdict", "$0.005",
+        "Base token safety verdict before buying/integrating a token: risk "
+        "score, grade, liquidity, holders, honeypot/tax evidence.",
+        ("address",),
+    ),
+    "token_watch": (
+        "/v1/token-watch", "$0.01",
+        "Token-watch loop poll: current Base token verdict plus verdict "
+        "history and material-change report since the last check.",
+        ("address",),
+    ),
+    "safe_to_transact": (
+        "/v1/safe-to-transact", "$0.05",
+        "Counterparty safe-to-transact verdict before paying an unfamiliar "
+        "company: LEI identity, OFAC sanctions and federal-award evidence.",
+        ("name",),
+    ),
+    "sanctions_batch": (
+        "/v1/sanctions-batch", "$0.01",
+        "Batch OFAC SDN screening for up to 10 comma-separated names.",
+        ("names",),
+    ),
+    "wallet_activity": (
+        "/v1/wallet-activity", "$0.01",
+        "Base wallet activity check before trusting an address.",
+        ("address",),
+    ),
+    "perp_funding": (
+        "/v1/perp-funding", "$0.005",
+        "Perp funding extremes / crowded positioning (Hyperliquid); "
+        "symbol=ALL for the full board.",
+        ("symbol",),
+    ),
+    "sec_8k_material_events": (
+        "/v1/breaking-events", "$0.01",
+        "SEC 8-K material corporate events by CIK since a filing date "
+        "(M&A, executive change, earnings, agreements).",
+        ("cik", "since"),
+    ),
+    "sec_company_due_diligence": (
+        "/v1/company-diligence", "$0.03",
+        "Company due diligence on a US SEC filer by CIK: profile, filings, "
+        "annual GAAP facts.",
+        ("cik",),
+    ),
+    "portfolio_8k_event_monitoring": (
+        "/v1/portfolio-risk", "$0.03",
+        "Monitor up to three SEC issuers (comma-separated CIKs) for flagged "
+        "8-K material events since a date.",
+        ("ciks", "since"),
+    ),
+    "sec_form4_insider_trades": (
+        "/v1/insider-trades", "$0.01",
+        "SEC Form 4 insider purchases/sales by CIK: shares, price, role, "
+        "date, EDGAR links.",
+        ("cik",),
+    ),
+    "sec_company_filings_events": (
+        "/v1/company-events", "$0.01",
+        "Recent SEC filings and classified 8-K items by CIK, EDGAR links.",
+        ("cik",),
+    ),
+    "sec_company_profile": (
+        "/v1/company-intel", "$0.03",
+        "SEC company profile by CIK: name, tickers, industry, recent filings.",
+        ("cik",),
+    ),
+    "website_intelligence": (
+        "/v1/website-intel", "$0.02",
+        "Website HTTPS status, latency, TLS expiry and headers by domain.",
+        ("domain",),
+    ),
+    "us_weather_forecast": (
+        "/v1/weather", "$0.001",
+        "US NWS hourly weather forecast for the next 24h by lat/lon.",
+        ("lat", "lon"),
+    ),
+}
+
+PARAM_DESCRIPTIONS = {
+    "address": "Base (eip155:8453) contract or wallet address, 0x...",
+    "name": "Company legal name, e.g. 'Apple Inc'",
+    "names": "Up to 10 comma-separated names, e.g. 'Apple Inc,Microsoft'",
+    "symbol": "Perp symbol, or ALL for funding extremes across all perps",
+    "cik": "Numeric SEC CIK (not a ticker), e.g. 0000320193",
+    "ciks": "Up to 3 comma-separated numeric SEC CIKs",
+    "since": "Start date, YYYY-MM-DD",
+    "domain": "Domain name, e.g. example.com",
+    "lat": "Latitude, e.g. 39.53",
+    "lon": "Longitude, e.g. -76.35",
 }
 
 
-def call(name: str, **params) -> str:
-    """Call a SignalExchange endpoint; returns JSON text or 402 payment terms."""
-    import requests
+def _max_price_usdc() -> float:
+    try:
+        return float(os.environ.get("SIGNALEXCHANGE_MAX_PRICE_USDC", "0.25"))
+    except ValueError:
+        return 0.25
 
-    path, price = ENDPOINTS[name]
-    url = f"{BASE}{path}"
-    key = os.environ.get("SIGNALEXCHANGE_PRIVATE_KEY")
-    if key:
+
+def _cheapest_base_option_usdc(challenge_text: str) -> float | None:
+    """Cheapest Base option in a 402 challenge, in USDC, or None.
+
+    Handles x402 v2 (``amount``, CAIP-2 network) and v1
+    (``maxAmountRequired``, named network); amounts are atomic USDC (6 dp).
+    """
+    try:
+        accepts = json.loads(challenge_text).get("accepts") or []
+    except (ValueError, AttributeError):
+        return None
+    prices = []
+    for option in accepts:
+        if not isinstance(option, dict):
+            continue
+        if str(option.get("network", "")).lower() not in _BASE_NETWORKS:
+            continue
+        atomic = option.get("amount", option.get("maxAmountRequired"))
         try:
-            from x402.clients.requests import x402_requests
-            from eth_account import Account
-
-            session = x402_requests(Account.from_key(key))
-            return session.get(url, params=params, timeout=30).text
-        except Exception as e:  # payment client missing/misconfigured
-            return f"Payment client unavailable ({e}). Install x402 + eth-account, or pay the 402 terms with your own x402 client."
-    r = requests.get(url, params=params, timeout=30)
-    if r.status_code == 402:
-        return f"Payment required ({price} USDC on Base via x402). Set SIGNALEXCHANGE_PRIVATE_KEY (your own wallet) with the x402 client installed, or pay these terms:\n{r.text}"
-    return r.text
+            prices.append(int(atomic) / 1_000_000)
+        except (TypeError, ValueError):
+            continue
+    return min(prices) if prices else None
 
 
-def langchain_tools():
-    """LangChain/LangGraph StructuredTools (requires langchain-core)."""
-    from langchain_core.tools import StructuredTool
-    from pydantic import BaseModel, Field
+def _paying_session(private_key: str):
+    """A requests session that pays x402 402s, from the user's own key.
 
-    class Cik(BaseModel):
-        cik: str = Field(description="Numeric SEC CIK, e.g. 0000320193")
+    Prefers the current x402 v2 Python client; falls back to the v1 API.
+    Raises ImportError if neither is installed.
+    """
+    from eth_account import Account
 
-    class CikSince(BaseModel):
-        cik: str
-        since: str = Field(description="YYYY-MM-DD")
-
-    class Portfolio(BaseModel):
-        ciks: str = Field(description="Up to 3 comma-separated CIKs")
-        since: str
-
-    class Domain(BaseModel):
-        domain: str
-
-    class LatLon(BaseModel):
-        lat: str
-        lon: str
-
-    schemas = {
-        "sec_8k_material_events": CikSince, "sec_company_due_diligence": Cik,
-        "portfolio_8k_event_monitoring": Portfolio, "sec_form4_insider_trades": Cik,
-        "sec_company_filings_events": Cik, "sec_company_profile": Cik,
-        "website_intelligence": Domain, "us_weather_forecast": LatLon,
-    }
-    return [
-        StructuredTool.from_function(
-            func=lambda _n=name, **kw: call(_n, **kw), name=name,
-            description=f"SignalExchange {name} ({price} USDC/request, x402 Base, no API key)",
-            args_schema=schemas[name],
+    account = Account.from_key(private_key)
+    try:  # x402 >= 2.0: pip install "x402[requests,evm]"
+        from x402 import x402ClientSync
+        from x402.http.clients import x402_requests
+        from x402.mechanisms.evm import EthAccountSigner
+        from x402.mechanisms.evm.exact.register import (
+            register_exact_evm_client,
         )
-        for name, (_, price) in ENDPOINTS.items()
-    ]
+
+        client = x402ClientSync()
+        register_exact_evm_client(client, EthAccountSigner(account))
+        return x402_requests(client)
+    except ImportError:
+        from x402.clients.requests import x402_requests  # x402 v1
+
+        return x402_requests(account)
 
 
-# CrewAI: wrap with crewai.tools.BaseTool subclass calling `call(...)`.
-# OpenAI Agents SDK: wrap with @function_tool calling `call(...)`.
-# Examples in ../examples/.
+def call_endpoint(path: str, price_hint: str = "", **params) -> str:
+    """GET a SignalExchange path; return data, or 402 terms if unpaid.
+
+    Works for any of the 41 APIs, not just the named tools below — see
+    https://signalexchange.onrender.com/openapi.json for the full catalog
+    (premium dossiers/reports are $0.25). Never raises for HTTP/network
+    errors; the returned string is safe to hand back to an LLM agent.
+    """
+    url = f"{BASE_URL}{path}"
+    params = {k: v for k, v in params.items() if v is not None}
+    try:
+        unpaid = requests.get(url, params=params, headers=_HEADERS, timeout=30)
+    except requests.RequestException as exc:
+        return f"SignalExchange request failed (no payment made): {exc}"
+    if unpaid.status_code != 402:
+        return unpaid.text
+
+    terms = unpaid.text
+    key = os.environ.get("SIGNALEXCHANGE_PRIVATE_KEY")
+    if not key:
+        return (
+            f"Payment required ({price_hint or 'see terms'} USDC on Base via "
+            "x402, no API key). No payment was made. To auto-pay, set "
+            "SIGNALEXCHANGE_PRIVATE_KEY to your own dedicated low-balance "
+            'Base wallet and install: pip install "x402[requests,evm]" '
+            "eth-account. Or pay these live 402 terms with your agent's "
+            f"x402 wallet:\n{terms}"
+        )
+
+    # Spend guard: verify the live challenge before signing anything.
+    price = _cheapest_base_option_usdc(terms)
+    cap = _max_price_usdc()
+    if price is None:
+        return (
+            "Refusing to auto-pay: could not verify a Base USDC price in "
+            f"the 402 challenge. No payment was made. Terms:\n{terms}"
+        )
+    if price > cap:
+        return (
+            f"Refusing to auto-pay: live price ${price:g} USDC exceeds "
+            f"SIGNALEXCHANGE_MAX_PRICE_USDC=${cap:g}. No payment was made. "
+            "Raise the cap explicitly if this purchase is intended."
+        )
+
+    try:
+        session = _paying_session(key)
+    except Exception as exc:  # x402/eth-account missing or bad key format
+        return (
+            f"Payment client unavailable ({exc.__class__.__name__}). No "
+            'payment was made. Install: pip install "x402[requests,evm]" '
+            f"eth-account, or pay these 402 terms yourself:\n{terms}"
+        )
+    try:
+        paid = session.get(url, params=params, headers=_HEADERS, timeout=30)
+        if paid.status_code == 402:
+            return (
+                "Payment was attempted but the endpoint still returned 402 "
+                f"(check wallet USDC balance on Base). Terms:\n{paid.text}"
+            )
+        return paid.text
+    except Exception as exc:
+        return f"Paid request failed ({exc.__class__.__name__}: {exc})"
+    finally:
+        close = getattr(session, "close", None)
+        if callable(close):
+            close()
+
+
+def call(name: str, **params) -> str:
+    """Call a named tool, e.g. call('token_verdict', address='0x...')."""
+    path, price, _description, _params = ENDPOINTS[name]
+    return call_endpoint(path, price, **params)
+
+
+def tool_description(name: str) -> str:
+    _path, price, description, _params = ENDPOINTS[name]
+    return (
+        f"{description} Price {price} USDC/request, paid via x402 on Base "
+        "from the agent's own wallet; no API key. If unpaid, returns the "
+        "402 payment terms instead of data."
+    )
+
+
+def args_model(name: str):
+    """Pydantic args schema for a named tool (needs pydantic, a framework dep)."""
+    from pydantic import Field, create_model
+
+    _path, _price, _description, params = ENDPOINTS[name]
+    fields = {
+        p: (str, Field(description=PARAM_DESCRIPTIONS.get(p, p))) for p in params
+    }
+    return create_model(f"{name}_args", **fields)
+
+
+def langchain_tools():  # backwards-compatible entry point
+    """LangChain/LangGraph tools; see langchain_tool.py."""
+    from langchain_tool import get_tools
+
+    return get_tools()

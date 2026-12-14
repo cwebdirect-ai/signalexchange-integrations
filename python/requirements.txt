@@ -1,0 +1,7 @@
+# Core client only. Add your framework + (optionally) the x402 payer:
+requests>=2.31
+# langchain-core            # langchain_tool.py
+# crewai                    # crewai_tool.py
+# llama-index-core          # llamaindex_tool.py
+# x402[requests,evm]        # auto-pay 402s from your own wallet
+# eth-account               # auto-pay 402s from your own wallet
