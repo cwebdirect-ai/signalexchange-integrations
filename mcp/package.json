@@ -1,7 +1,7 @@
 {
   "name": "@signalexchange/signalexchange-mcp",
-  "version": "0.1.1",
-  "description": "MCP server for SignalExchange SEC intelligence (x402 pay-per-request, Base USDC)",
+  "version": "0.1.2",
+  "description": "MCP server for SignalExchange agent intelligence: token verdicts/watch, counterparty safe-to-transact, OFAC sanctions, perp funding, SEC/company (x402 pay-per-request, Base USDC, no API key)",
   "type": "module",
   "bin": {
     "signalexchange-mcp": "server.mjs"
@@ -13,5 +13,16 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "keywords": [
+    "mcp",
+    "x402",
+    "token-safety",
+    "honeypot",
+    "sanctions",
+    "ofac",
+    "counterparty",
+    "perp-funding",
+    "agent"
+  ]
 }
