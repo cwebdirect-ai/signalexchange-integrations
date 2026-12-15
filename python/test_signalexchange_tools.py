@@ -40,6 +40,8 @@ class TestClient(unittest.TestCase):
         self.assertEqual(st.ENDPOINTS["token_verdict"][1], "$0.005")
         self.assertEqual(st.ENDPOINTS["us_weather_forecast"][1], "$0.001")
         self.assertEqual(st.ENDPOINTS["safe_to_transact"][1], "$0.05")
+        self.assertEqual(st.ENDPOINTS["loop_check"][1], "$0.012")
+        self.assertEqual(st.ENDPOINTS["website_intelligence"][1], "$0.002")
 
     def test_unpaid_returns_402_terms(self):
         with mock.patch.object(

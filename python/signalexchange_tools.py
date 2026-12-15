@@ -1,7 +1,7 @@
 """Shared SignalExchange client for agent-framework tools (MIT).
 
 SignalExchange sells agent intelligence pay-per-request in USDC on Base via
-x402 (41 APIs, no API key, no subscription). This module is the framework-
+x402 (42 APIs, no API key, no subscription). This module is the framework-
 agnostic core used by ``langchain_tool.py``, ``crewai_tool.py`` and
 ``llamaindex_tool.py`` in this directory.
 
@@ -52,6 +52,13 @@ ENDPOINTS: dict[str, tuple[str, str, str, tuple[str, ...]]] = {
         "/v1/token-watch", "$0.01",
         "Token-watch loop poll: current Base token verdict plus verdict "
         "history and material-change report since the last check.",
+        ("address",),
+    ),
+    "loop_check": (
+        "/v1/loop-check", "$0.012",
+        "Loop Check bundle in one call/settlement: token-watch verdict history + "
+        "change report, market-context bands and Base gas timing. Poll every "
+        "1-6 hours with since=<last-check-ISO>.",
         ("address",),
     ),
     "safe_to_transact": (
@@ -196,7 +203,7 @@ def _paying_session(private_key: str):
 def call_endpoint(path: str, price_hint: str = "", **params) -> str:
     """GET a SignalExchange path; return data, or 402 terms if unpaid.
 
-    Works for any of the 41 APIs, not just the named tools below — see
+    Works for any of the 42 APIs, not just the named tools below — see
     https://signalexchange.onrender.com/openapi.json for the full catalog
     (premium dossiers/reports are $0.25). Never raises for HTTP/network
     errors; the returned string is safe to hand back to an LLM agent.

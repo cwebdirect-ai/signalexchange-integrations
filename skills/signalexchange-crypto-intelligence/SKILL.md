@@ -29,6 +29,7 @@ paying. Discover first if unsure:
 |---|---|---|
 | Token safety verdict (liquidity, holders, honeypot, tax, grade) | `GET https://signalexchange.onrender.com/v1/token-verdict?address=<base-erc20>` | $0.005 |
 | Token watch: verdict + history + change since last check | `GET https://signalexchange.onrender.com/v1/token-watch?address=<base-erc20>` | $0.01 |
+| Loop Check bundle: watch change report + market bands + gas, one settlement | `GET https://signalexchange.onrender.com/v1/loop-check?address=<base-erc20>` | $0.012 |
 | Token price/liquidity loop primitive | `GET https://signalexchange.onrender.com/v1/token-price?address=<base-erc20>` | $0.002 |
 | Counterparty safe-to-transact verdict (LEI + OFAC + federal awards) | `GET https://signalexchange.onrender.com/v1/safe-to-transact?name=<company legal name>` | $0.05 |
 | Batch OFAC SDN screening, up to 10 names | `GET https://signalexchange.onrender.com/v1/sanctions-batch?names=<A,B,...>` | $0.01 |

@@ -4,7 +4,7 @@ Free, MIT-licensed integrations for SignalExchange — agent intelligence for
 autonomous AI agents: token-watch verdict-history/change reports $0.01 (poll
 loop), token/wallet verdicts $0.005, counterparty safe-to-transact $0.05,
 premium dossiers/reports $0.25, SEC/company, security, crypto, weather
-$0.001 — 41 APIs. Pay-per-request USDC on Base via x402; no API key, no
+$0.001 — 42 APIs. Pay-per-request USDC on Base via x402; no API key, no
 subscription. Intelligence requests are paid from the **end user's own
 wallet**; nothing here embeds credentials.
 
@@ -45,11 +45,11 @@ from llamaindex_tool import get_tools
 agent = FunctionAgent(tools=get_tools(["token_verdict", "perp_funding"]), llm=llm)
 ```
 
-Named tools: `token_verdict` $0.005, `token_watch` $0.01,
+Named tools: `loop_check` $0.012 (one-settlement loop bundle), `token_verdict` $0.005, `token_watch` $0.01,
 `safe_to_transact` $0.05, `sanctions_batch` $0.01, `wallet_activity` $0.01,
 `perp_funding` $0.005, SEC/company tools $0.01–$0.03,
 `website_intelligence` $0.002, `us_weather_forecast` $0.001. Any other of the
-41 APIs (incl. $0.25 premium dossiers/reports) is one call away:
+42 APIs (incl. $0.25 premium dossiers/reports) is one call away:
 `signalexchange_tools.call_endpoint("/v1/<path>", "$0.25", **params)` — see
 `/openapi.json` for the catalog. The live 402 challenge is authoritative for
 price; listed prices are for tool descriptions.
