@@ -15,7 +15,7 @@ const TOOLS = [
   ['sec_form4_insider_trades', '/v1/insider-trades', '$0.01', 'SEC Form 4 insider purchases/sales by CIK: shares, price, role, date, EDGAR links.', ['cik']],
   ['sec_company_filings_events', '/v1/company-events', '$0.01', 'Recent SEC filings and classified 8-K items by CIK with EDGAR links.', ['cik']],
   ['sec_company_profile', '/v1/company-intel', '$0.03', 'SEC company profile by CIK: name, tickers, industry, recent filings.', ['cik']],
-  ['website_intelligence', '/v1/website-intel', '$0.02', 'Website HTTPS status, latency, TLS expiry, headers by domain.', ['domain']],
+  ['website_intelligence', '/v1/website-intel', '$0.002', 'Website HTTPS status, latency, TLS expiry, headers by domain.', ['domain']],
   ['token_watch', '/v1/token-watch', '$0.01', 'Token Watch loop: current Base token verdict + proprietary verdict history since 2026-12-14 + material-change report since last check (since=ISO timestamp). Poll every 1-6 hours.', ['address']],
   ['token_verdict', '/v1/token-verdict', '$0.005', 'Base token safety verdict: risk score, grade, liquidity, holders, honeypot/tax.', ['address']],
   ['us_weather_forecast', '/v1/weather', '$0.001', 'US NWS hourly weather forecast next 24h by latitude/longitude.', ['lat', 'lon']],

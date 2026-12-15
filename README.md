@@ -48,7 +48,7 @@ agent = FunctionAgent(tools=get_tools(["token_verdict", "perp_funding"]), llm=ll
 Named tools: `token_verdict` $0.005, `token_watch` $0.01,
 `safe_to_transact` $0.05, `sanctions_batch` $0.01, `wallet_activity` $0.01,
 `perp_funding` $0.005, SEC/company tools $0.01–$0.03,
-`website_intelligence` $0.02, `us_weather_forecast` $0.001. Any other of the
+`website_intelligence` $0.002, `us_weather_forecast` $0.001. Any other of the
 41 APIs (incl. $0.25 premium dossiers/reports) is one call away:
 `signalexchange_tools.call_endpoint("/v1/<path>", "$0.25", **params)` — see
 `/openapi.json` for the catalog. The live 402 challenge is authoritative for

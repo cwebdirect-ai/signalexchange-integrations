@@ -66,8 +66,9 @@ npx agentcash@latest fetch 'https://signalexchange.onrender.com/v1/perp-funding?
 ## Limits (read before relying)
 
 - Token verdicts cover **Base ERC20** contracts; market evidence is
-  DexScreener-derived and holder/honeypot/tax evidence is GoPlus-derived,
-  included when available. A grade is computed evidence, not a guarantee a
+  DEX liquidity bands are DexScreener-derived and contract-control /
+  holder-concentration / transfer-simulation evidence is derived directly
+  from Base RPC (bytecode, owner/proxy state, Transfer logs, eth_call). A grade is computed evidence, not a guarantee a
   token is safe.
 - Sanctions screening is OFAC SDN name matching — screening evidence, not a
   compliance clearance. Safe-to-transact combines LEI identity, sanctions

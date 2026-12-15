@@ -111,7 +111,7 @@ ENDPOINTS: dict[str, tuple[str, str, str, tuple[str, ...]]] = {
         ("cik",),
     ),
     "website_intelligence": (
-        "/v1/website-intel", "$0.02",
+        "/v1/website-intel", "$0.002",
         "Website HTTPS status, latency, TLS expiry and headers by domain.",
         ("domain",),
     ),
