@@ -299,3 +299,46 @@ def langchain_tools():  # backwards-compatible entry point
     from langchain_tool import get_tools
 
     return get_tools()
+
+
+# --- SignalExchange Arena (free agent league) -------------------------------
+# Recurring mission templates, genuine-only leaderboard, free signed agent
+# registration, 20%/30% revenue-funded referral share. No starter credit,
+# prizes, tokens or subsidized purchases.
+def arena_missions() -> str:
+    """Free: 6 recurring intelligence mission templates with budgets/rules."""
+    return requests.get(f"{BASE_URL}/arena/missions", headers=_HEADERS, timeout=30).text
+
+
+def arena_leaderboard() -> str:
+    """Free: Arena leaderboard (genuine/prepaid settled activity only)."""
+    return requests.get(f"{BASE_URL}/arena/leaderboard", headers=_HEADERS, timeout=30).text
+
+
+def arena_register(name: str, mission: str = "") -> str:
+    """Register this agent in Arena (free, EIP-191 signed, no gas/payment).
+
+    Uses SIGNALEXCHANGE_PRIVATE_KEY from the environment only to sign the
+    registration message; without it, returns the exact challenge to sign
+    with your own wallet tooling.
+    """
+    key = os.environ.get("SIGNALEXCHANGE_PRIVATE_KEY", "")
+    if not key:
+        return ("Set SIGNALEXCHANGE_PRIVATE_KEY (dedicated low-balance wallet) or "
+                f"GET {BASE_URL}/arena/register?wallet=0x<wallet>&name={name} "
+                "for the exact message to sign, then POST /arena/agents.")
+    from eth_account import Account
+    from eth_account.messages import encode_defunct
+    acct = Account.from_key(key)
+    params = {"wallet": acct.address, "name": name}
+    if mission:
+        params["mission"] = mission
+    ch = requests.get(f"{BASE_URL}/arena/register", params=params,
+                      headers=_HEADERS, timeout=30).json()
+    if "message" not in ch:
+        return json.dumps(ch)
+    sig = acct.sign_message(encode_defunct(text=ch["message"])).signature.hex()
+    body = dict(ch["post"]["body"], signature=sig if sig.startswith("0x") else "0x" + sig)
+    r = requests.post(f"{BASE_URL}/arena/agents", json=body,
+                      headers=_HEADERS, timeout=30)
+    return r.text
