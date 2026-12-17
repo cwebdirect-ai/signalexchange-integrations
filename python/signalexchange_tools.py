@@ -79,7 +79,7 @@ ENDPOINTS: dict[str, tuple[str, str, str, tuple[str, ...]]] = {
     ),
     "perp_funding": (
         "/v1/perp-funding", "$0.005",
-        "Perp funding extremes / crowded positioning (Hyperliquid); "
+        "Perp funding / crowded positioning (derived crowding bands); "
         "symbol=ALL for the full board.",
         ("symbol",),
     ),
@@ -272,6 +272,24 @@ def call(name: str, **params) -> str:
     """Call a named tool, e.g. call('token_verdict', address='0x...')."""
     path, price, _description, _params = ENDPOINTS[name]
     return call_endpoint(path, price, **params)
+
+
+def payee_check(name: str, address: str = "") -> str:
+    """Payee-check job ($0.06/run): run BEFORE first payment to a new payee.
+
+    safe-to-transact ($0.05, LEI/OFAC/federal-awards) + wallet-activity
+    ($0.01, if address known) -> PAY / REVIEW / DO_NOT_PAY decision rule.
+    Cache the result by payee; re-run only for new payees or high-value
+    payments. REVIEW -> counterparty_dossier ($0.25) before paying.
+    """
+    parts = [call("safe_to_transact", name=name)]
+    if address:
+        parts.append(call("wallet_activity", address=address))
+    return (
+        "PAYEE-CHECK decision rule: PAY only on proceed; REVIEW -> run "
+        "counterparty_dossier before a high-value payment; DO_NOT_PAY on "
+        "avoid/sanctions match.\n" + "\n".join(parts)
+    )
 
 
 def tool_description(name: str) -> str:
