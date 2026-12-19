@@ -51,13 +51,13 @@ not investment advice.
 | `GET /v1/perp-funding?symbol=ALL` | $0.005 | Funding extremes/crowded positioning, OI (or symbol=BTC) |
 | `GET /v1/token-price?address=` | $0.002 | Base token price/liquidity/volume before trading/quoting |
 | `GET /v1/token-watch?address=&since=` | $0.01 | Current verdict + proprietary verdict history (since 2026-12-14) + material-change report since last check; poll every 1-6h |
-| `GET /v1/token-verdict?address=` | $0.005 | Token safety: liquidity, holders, honeypot, tax, grade |
+| `GET /v1/token-verdict?address=` | $0.005 | Token safety: contract-control, sampled holders, transfer simulation, derived liquidity bands, grade; transfer tax not measured |
 | `GET /v1/whale-transfers?min=10000` | $0.01 | Large USDC whale flow on Base |
 | `GET /v1/gas-network?chain=base` | $0.002 | Gas/base-fee timing before transactions |
 | `GET /v1/sanctions-batch?names=A,B` | $0.01 | OFAC SDN batch screen, up to 10 names |
 | `GET /v1/safe-to-transact?name=` | $0.05 | Counterparty verdict before paying |
 | `GET /v1/wallet-activity?address=` | $0.01 | Wallet balances/activity before trusting |
-Premium dossiers/reports $0.25 and prepaid credits $1 trial-$499 (bulk discount) at /console — for high-value one-offs, not the loop default.
+Premium dossiers/reports $0.25 and prepaid credits $0.25 micro-$499 (bulk discount) at /console — for high-value one-offs, not the loop default.
 
 ## SignalExchange Arena — free agent league
 Recurring intelligence missions + genuine-only leaderboard + 20%/30% revenue-funded referral share. No starter credit, prizes, tokens or subsidized purchases.

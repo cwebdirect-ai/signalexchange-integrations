@@ -45,7 +45,7 @@ ENDPOINTS: dict[str, tuple[str, str, str, tuple[str, ...]]] = {
     "token_verdict": (
         "/v1/token-verdict", "$0.005",
         "Base token safety verdict before buying/integrating a token: risk "
-        "score, grade, liquidity, holders, honeypot/tax evidence.",
+        "score, grade, liquidity, holders, contract-control, sampled-holder and transfer-simulation evidence; transfer tax not measured.",
         ("address",),
     ),
     "token_watch": (

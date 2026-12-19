@@ -6,7 +6,7 @@ description: |
   Use before buying/integrating an unfamiliar Base token, before paying an
   unfamiliar company or wallet, when screening vendor/customer name lists, or
   when polling crowded perp positioning in a trading loop. Origin:
-  signalexchange.onrender.com. TRIGGERS: token verdict, honeypot, rug pull,
+  signalexchange.onrender.com. TRIGGERS: token verdict, sellability evidence, rug pull,
   token safety, safe to transact, counterparty check, sanctions, OFAC, SDN,
   perp funding, funding rate, whale transfers, wallet activity.
 license: MIT
@@ -22,18 +22,19 @@ Always use `npx agentcash@latest fetch` for these endpoints (never curl or
 WebFetch), and verify price/network/payTo from the live 402 challenge before
 paying. Discover first if unsure:
 `npx agentcash@latest discover https://signalexchange.onrender.com`
+Low-context catalog (42 APIs + prices, ~1.4KB): `GET https://signalexchange.onrender.com/compact.txt`
 
 ## Quick Reference
 
 | Task | Endpoint | Price |
 |---|---|---|
-| Token safety verdict (liquidity, holders, honeypot, tax, grade) | `GET https://signalexchange.onrender.com/v1/token-verdict?address=<base-erc20>` | $0.005 |
+| Token safety verdict (contract-control, sampled holders, transfer simulation, derived liquidity bands; transfer tax not measured) | `GET https://signalexchange.onrender.com/v1/token-verdict?address=<base-erc20>` | $0.005 |
 | Token watch: verdict + history + change since last check | `GET https://signalexchange.onrender.com/v1/token-watch?address=<base-erc20>` | $0.01 |
 | Loop Check bundle: watch change report + market bands + gas, one settlement | `GET https://signalexchange.onrender.com/v1/loop-check?address=<base-erc20>` | $0.012 |
 | Token price/liquidity loop primitive | `GET https://signalexchange.onrender.com/v1/token-price?address=<base-erc20>` | $0.002 |
 | Counterparty safe-to-transact verdict (LEI + OFAC + federal awards) | `GET https://signalexchange.onrender.com/v1/safe-to-transact?name=<company legal name>` | $0.05 |
 | Batch OFAC SDN screening, up to 10 names | `GET https://signalexchange.onrender.com/v1/sanctions-batch?names=<A,B,...>` | $0.01 |
-| Perp funding extremes / crowded positioning (Hyperliquid) | `GET https://signalexchange.onrender.com/v1/perp-funding?symbol=ALL` | $0.005 |
+| Perp funding / crowded positioning (derived crowding bands) | `GET https://signalexchange.onrender.com/v1/perp-funding?symbol=ALL` | $0.005 |
 | Wallet activity before trusting an address | `GET https://signalexchange.onrender.com/v1/wallet-activity?address=<base-address>` | $0.01 |
 | Large USDC whale flow on Base | `GET https://signalexchange.onrender.com/v1/whale-transfers?min=10000` | $0.01 |
 | Gas timing before a transaction | `GET https://signalexchange.onrender.com/v1/gas-network?chain=base` | $0.002 |
@@ -74,9 +75,14 @@ npx agentcash@latest fetch 'https://signalexchange.onrender.com/v1/perp-funding?
 - Sanctions screening is OFAC SDN name matching — screening evidence, not a
   compliance clearance. Safe-to-transact combines LEI identity, sanctions
   and federal-award evidence; it is not a compliance guarantee.
-- Perp funding is Hyperliquid-derived signal, not investment advice.
+- Perp funding is a derived crowding signal, not investment advice.
 - Failed (non-2xx) requests are not charged. Prices above are the live
   list prices; the 402 challenge is authoritative.
+
+## Job recipes, prepaid, referral
+- Free recipe index `GET /recipes`: pre-trade safety $0.017/run (token-verdict + loop-check poll), counterparty gate $0.05/run, daily token watch $0.01/day.
+- Micro-prepaid $0.25 = 350 units at `/checkout` (`GET /checkout/challenge` for one-round-trip claim); send `X-Credit-Token` to skip per-call signing.
+- Routers earn 20% settled entry / 30% settled premium & prepaid via `X-Referrer: 0x<your Base wallet>` on the paid request; buyer price unchanged. Terms: `/referral`.
 
 ## SignalExchange Arena — free agent league
 Recurring intelligence missions + genuine-only leaderboard + 20%/30% revenue-funded referral share. No starter credit, prizes, tokens or subsidized purchases.

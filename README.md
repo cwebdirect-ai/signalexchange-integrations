@@ -17,7 +17,13 @@ wallet**; nothing here embeds credentials.
 - `examples/` — ready-to-use agent workflows, incl. Coinbase AgentKit.
 
 API: https://signalexchange.onrender.com · OpenAPI: /openapi.json ·
-x402 manifest: /.well-known/x402
+x402 manifest: /.well-known/x402 · Low-context catalog (~1.4KB, 42 APIs
++ prices): /compact.txt · Free job recipes: /recipes (pre-trade safety
+$0.017/run, counterparty gate $0.05/run, daily token watch $0.01/day) ·
+Micro-prepaid $0.25 = 350 units at /checkout (X-Credit-Token; one round
+trip via GET /checkout/challenge) · Referral: 20% settled entry / 30%
+settled premium & prepaid via X-Referrer header, buyer price unchanged
+(/referral) · ElizaOS plugin source: eliza/ (npm publish pending)
 
 ## Python framework tools
 
