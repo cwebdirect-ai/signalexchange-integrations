@@ -1,12 +1,12 @@
 {
   "name": "io.github.cwebdirect-ai/signalexchange",
-  "description": "SignalExchange agent intelligence: token/wallet verdicts, counterparty dossiers, SEC/company, security, crypto, weather. 40 pay-per-request APIs via x402 USDC on Base, $0.001-$0.25, no API key.",
-  "version": "0.1.1",
+  "description": "Pre-payment counterparty and token checks for agents. x402 USDC on Base, no API key.",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@signalexchange/signalexchange-mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       },
