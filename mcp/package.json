@@ -29,5 +29,10 @@
     "counterparty",
     "sanctions",
     "signalexchange"
+  ],
+  "files": [
+    "server.mjs",
+    "server.json",
+    "LICENSE"
   ]
 }

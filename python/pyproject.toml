@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "signalexchange-tools"
+version = "0.1.0"
+description = "SignalExchange agent-framework tools: $49 completed due-diligence report order path (due_diligence), payee-check/safe-to-transact, token verdicts, sanctions, perp funding, SEC/company intelligence. 42 x402 pay-per-request APIs, USDC on Base, no API key."
+readme = "README-pypi.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "SignalExchange" }]
+keywords = ["x402", "base", "usdc", "agent", "langchain", "crewai", "llamaindex", "token-safety", "counterparty", "sanctions"]
+dependencies = ["requests>=2.31"]
+
+[project.optional-dependencies]
+pay = ["x402[requests,evm]", "eth-account"]
+langchain = ["langchain-core"]
+crewai = ["crewai"]
+llamaindex = ["llama-index-core"]
+
+[project.urls]
+Homepage = "https://signalexchange.onrender.com"
+Repository = "https://github.com/cwebdirect-ai/signalexchange-integrations"
+Catalog = "https://signalexchange.onrender.com/compact.txt"
+
+[tool.setuptools]
+py-modules = ["signalexchange_tools", "langchain_tool", "crewai_tool", "llamaindex_tool"]

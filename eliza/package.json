@@ -1,0 +1,46 @@
+{
+  "description": "ElizaOS plugin: SignalExchange $49 due-diligence report order path, pre-trade token verdict ($0.005), loop-check ($0.012) and counterparty safe-to-transact ($0.02) via x402 on Base USDC. No API key.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://signalexchange.onrender.com",
+  "keywords": [
+    "elizaos",
+    "elizaos-plugin",
+    "x402",
+    "base",
+    "usdc",
+    "token-safety",
+    "counterparty",
+    "signalexchange"
+  ],
+  "license": "MIT",
+  "main": "index.mjs",
+  "name": "elizaos-plugin-signalexchange",
+  "peerDependencies": {
+    "@elizaos/core": "*"
+  },
+  "peerDependenciesMeta": {
+    "@elizaos/core": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "directory": "eliza",
+    "type": "git",
+    "url": "https://github.com/cwebdirect-ai/signalexchange-integrations.git"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
