@@ -39,7 +39,7 @@ class TestClient(unittest.TestCase):
     def test_list_prices(self):
         self.assertEqual(st.ENDPOINTS["token_verdict"][1], "$0.005")
         self.assertEqual(st.ENDPOINTS["us_weather_forecast"][1], "$0.001")
-        self.assertEqual(st.ENDPOINTS["safe_to_transact"][1], "$0.05")
+        self.assertEqual(st.ENDPOINTS["safe_to_transact"][1], "$0.02")
         self.assertEqual(st.ENDPOINTS["loop_check"][1], "$0.012")
         self.assertEqual(st.ENDPOINTS["website_intelligence"][1], "$0.002")
 
@@ -89,6 +89,19 @@ class TestClient(unittest.TestCase):
             out = st.call("token_verdict", address="0xabc")
         self.assertEqual(out, '{"grade": "A"}')
         session.close.assert_called_once()
+
+    def test_due_diligence_order_path_spends_nothing(self):
+        with mock.patch.object(st.requests, "get") as get:
+            out = st.due_diligence("report")
+            bundle = st.due_diligence("bundle")
+            bad = st.due_diligence("nope")
+        get.assert_not_called()  # free instructions, no network, no payment
+        self.assertIn("$49", out)
+        self.assertIn("/due-diligence", out)
+        self.assertIn("/orders/challenge", out)
+        self.assertIn("spent $0", out)
+        self.assertIn("$69", bundle)
+        self.assertIn("Unknown plan", bad)
 
     def test_challenge_parser_v1_and_v2(self):
         self.assertEqual(st._cheapest_base_option_usdc(CHALLENGE_V2), 0.005)

@@ -9,6 +9,10 @@ price (loop tools are $0.001-$0.05), and let the agent call e.g.
 
 Install:  pip install coinbase-agentkit "x402[requests]>=2.0.0"
 Docs:     coinbase/agentkit -> action_providers/x402/README.md
+Completed work: for a decision-grade $49 due-diligence report ($29 watch /
+$69 bundle, direct USDC, no account) see
+https://signalexchange.onrender.com/due-diligence -- deliberately outside
+this provider's $0.25 per-request cap; ordering is a separate buyer action.
 Wallet:   your AgentKit wallet provider holds the key; nothing is embedded
           here and no SignalExchange API key exists.
 Eliza/elizaOS note: use the same pattern in TypeScript — an action whose

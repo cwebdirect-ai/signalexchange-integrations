@@ -12,9 +12,12 @@ Usage:
 
 Payment: set SIGNALEXCHANGE_PRIVATE_KEY to your own dedicated low-balance
 Base wallet (USDC) to auto-pay per request — token verdict $0.005, weather
-$0.001, safe-to-transact $0.05, premium reports $0.25 via call_endpoint.
+$0.001, safe-to-transact $0.02, premium reports $0.25 via call_endpoint.
 Without it, tools return the live HTTP 402 terms instead of data; no API
 key either way. Optional cap: SIGNALEXCHANGE_MAX_PRICE_USDC (default 0.25).
+Completed $49 due-diligence report / $29 watch / $69 bundle (direct USDC,
+no account): signalexchange_tools.due_diligence() returns order steps and
+spends $0; https://signalexchange.onrender.com/due-diligence
 Keep this file next to signalexchange_tools.py (same directory on sys.path).
 """
 

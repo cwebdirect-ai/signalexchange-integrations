@@ -1,7 +1,7 @@
 {
   "name": "@signalexchange/signalexchange-mcp",
   "version": "0.1.2",
-  "description": "MCP server for SignalExchange agent intelligence: token verdicts/watch, counterparty safe-to-transact, OFAC sanctions, perp funding, SEC/company (x402 pay-per-request, Base USDC, no API key)",
+  "description": "MCP server for SignalExchange: completed $49 due-diligence report ($29 watch/$69 bundle) order path, payee-check/safe-to-transact $0.02, token verdicts, sanctions, perp funding, SEC/company intelligence. 42 x402 pay-per-request APIs, USDC on Base, no API key, auto-pay spend cap.",
   "type": "module",
   "bin": {
     "signalexchange-mcp": "server.mjs"
@@ -14,15 +14,20 @@
   "publishConfig": {
     "access": "public"
   },
+  "homepage": "https://signalexchange.onrender.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cwebdirect-ai/signalexchange-integrations.git",
+    "directory": "mcp"
+  },
   "keywords": [
     "mcp",
     "x402",
+    "base",
+    "usdc",
     "token-safety",
-    "honeypot",
-    "sanctions",
-    "ofac",
     "counterparty",
-    "perp-funding",
-    "agent"
+    "sanctions",
+    "signalexchange"
   ]
 }

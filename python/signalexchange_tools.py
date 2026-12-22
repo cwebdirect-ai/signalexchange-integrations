@@ -1,5 +1,11 @@
 """Shared SignalExchange client for agent-framework tools (MIT).
 
+Completed work first: due_diligence() returns the $49 report / $29 watch /
+$69 bundle order path (direct USDC on Base, no account;
+https://signalexchange.onrender.com/due-diligence) and spends $0 -- the
+order payment itself is always a deliberate buyer action, never auto-paid
+under the per-request cap below.
+
 SignalExchange sells agent intelligence pay-per-request in USDC on Base via
 x402 (42 APIs, no API key, no subscription). This module is the framework-
 agnostic core used by ``langchain_tool.py``, ``crewai_tool.py`` and
@@ -62,7 +68,7 @@ ENDPOINTS: dict[str, tuple[str, str, str, tuple[str, ...]]] = {
         ("address",),
     ),
     "safe_to_transact": (
-        "/v1/safe-to-transact", "$0.05",
+        "/v1/safe-to-transact", "$0.02",
         "Counterparty safe-to-transact verdict before paying an unfamiliar "
         "company: LEI identity, OFAC sanctions and federal-award evidence.",
         ("name",),
@@ -275,12 +281,14 @@ def call(name: str, **params) -> str:
 
 
 def payee_check(name: str, address: str = "") -> str:
-    """Payee-check job ($0.06/run): run BEFORE first payment to a new payee.
+    """Payee-check job ($0.03/run): run BEFORE first payment to a new payee.
 
-    safe-to-transact ($0.05, LEI/OFAC/federal-awards) + wallet-activity
+    safe-to-transact ($0.02, LEI/OFAC/federal-awards) + wallet-activity
     ($0.01, if address known) -> PAY / REVIEW / DO_NOT_PAY decision rule.
     Cache the result by payee; re-run only for new payees or high-value
-    payments. REVIEW -> counterparty_dossier ($0.25) before paying.
+    payments. REVIEW -> counterparty_dossier ($0.25) before paying, or the
+    completed $49 due-diligence report (due_diligence()) for a decision-grade
+    evidence pack on a high-value first transaction.
     """
     parts = [call("safe_to_transact", name=name)]
     if address:
@@ -289,6 +297,47 @@ def payee_check(name: str, address: str = "") -> str:
         "PAYEE-CHECK decision rule: PAY only on proceed; REVIEW -> run "
         "counterparty_dossier before a high-value payment; DO_NOT_PAY on "
         "avoid/sanctions match.\n" + "\n".join(parts)
+    )
+
+
+DUE_DILIGENCE_PLANS = {"report": 49, "watch": 29, "bundle": 69}
+DUE_DILIGENCE_PAY_TO = "0x2E97409112Fee700B9EDD3C4F75Ea1eB369e7273"
+
+
+def due_diligence(plan: str = "report") -> str:
+    """Completed due-diligence order path ($49 report / $29 watch / $69 bundle).
+
+    Free to call: returns exact ordering instructions and spends $0. This
+    helper never sends the plan payment itself -- the $49/$29/$69 order is a
+    deliberate direct-USDC purchase by the buyer (or an agent whose owner
+    explicitly approved that amount), intentionally outside the default
+    $0.25 per-request auto-pay cap (SIGNALEXCHANGE_MAX_PRICE_USDC), which
+    must not be raised silently to cover it. Order page:
+    https://signalexchange.onrender.com/due-diligence
+    """
+    price = DUE_DILIGENCE_PLANS.get(plan)
+    if price is None:
+        return ("Unknown plan %r. Plans: report $49, watch $29 (30-day "
+                "monitoring, prepaid renewal, no auto-charge), bundle $69. "
+                "Order: %s/due-diligence" % (plan, BASE_URL))
+    return (
+        f"SignalExchange completed due-diligence '{plan}' plan: ${price} USDC "
+        "on Base, no account. This call spent $0 and placed no order.\n"
+        f"1. Send {price} USDC on Base to {DUE_DILIGENCE_PAY_TO}.\n"
+        f"2. GET {BASE_URL}/orders/challenge?txHash=<tx>&plan={plan} for the "
+        "exact signing message.\n"
+        f"3. POST {BASE_URL}/orders with JSON {{txHash, plan, subject_type, "
+        "subject, chain, signature, timestamp}}; signature is the payer "
+        "wallet's EIP-191 signature of 'SignalExchange order <txHash> "
+        f"{plan} <timestamp>' (ms, within 24h).\n"
+        "4. Receive a signed report URL immediately (HTML + JSON, "
+        "PROCEED / REVIEW / DO_NOT_PAY verdict, source links, explicit "
+        "limitations). Subjects: token/wallet (0x or Solana), counterparty "
+        "(legal name), website (hostname/URL). Chains: base, ethereum, "
+        "arbitrum, polygon, bnb, solana.\n"
+        f"Details/free sample shapes: {BASE_URL}/due-diligence and "
+        f"{BASE_URL}/sample. Evidence-based assessment, not investment "
+        "advice or a compliance determination."
     )
 
 

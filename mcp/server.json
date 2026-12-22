@@ -1,6 +1,6 @@
 {
   "name": "io.github.cwebdirect-ai/signalexchange",
-  "description": "Pre-payment counterparty and token checks for agents. x402 USDC on Base, no API key.",
+  "description": "$49 due-diligence report + pre-payment counterparty/token checks. x402 Base USDC, no API key.",
   "version": "0.1.2",
   "packages": [
     {
@@ -16,6 +16,12 @@
           "description": "Your Base wallet private key for x402 payments (optional; without it tools return 402 terms)",
           "isRequired": false,
           "isSecret": true
+        },
+        {
+          "name": "SIGNALEXCHANGE_MAX_PRICE_USDC",
+          "description": "Per-request auto-pay spend cap in USDC (default 0.25); live 402 challenge is verified before signing",
+          "isRequired": false,
+          "isSecret": false
         }
       ]
     }
